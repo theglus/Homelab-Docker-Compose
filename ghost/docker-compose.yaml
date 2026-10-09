@@ -1,5 +1,4 @@
 services:
-
   ghost:
     container_name: ghost
     image: ghost:5-alpine
@@ -33,6 +32,9 @@ services:
       MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
     volumes:
       - /home/jeffrey/docker/ghost/db:/var/lib/mysql
+    networks:
+      - default
+      - db-backup-net
 
   cloudflare-ghost:  
     container_name: cloudflared-ghost
@@ -43,6 +45,6 @@ services:
     mem_limit: 1g
     restart: unless-stopped
 
-volumes:
-  ghost:
-  db:
+networks:
+  db-backup-net:
+    external: true
