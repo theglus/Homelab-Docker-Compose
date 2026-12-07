@@ -15,6 +15,9 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - /home/jeffrey/docker/paperless/appdata/postgres:/var/lib/postgresql
+    networks:
+      - default
+      - db-backup-net
     restart: unless-stopped
       
   webserver:
@@ -48,3 +51,7 @@ services:
       - TUNNEL_TOKEN=${CLOUDFLARED_TUNNEL_PAPERLESS}
     mem_limit: 1g
     restart: unless-stopped
+
+networks:
+  db-backup-net:
+    external: true
