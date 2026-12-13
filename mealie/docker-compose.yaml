@@ -1,0 +1,83 @@
+services:
+  mealie:
+    image: ghcr.io/mealie-recipes/mealie:v3.28.0 # 
+    container_name: mealie
+    restart: always
+    ports:
+        - "${LOCAL_IP}:9925:9000" # 
+    deploy:
+      resources:
+        limits:
+          memory: 1000M # 
+    volumes:
+      - /home/jeffrey/docker/mealie/appdata/mealie:/app/data/
+    environment:
+      PUID: 1000
+      PGID: 999
+      TZ: America/Anchorage
+      BASE_URL: ${MEALIE_URL}
+      THEME_LIGHT_PRIMARY: '#8B5CF6'
+      THEME_DARK_PRIMARY: '#8B5CF6'
+      THEME_LIGHT_ACCENT: '#A78BFA'
+      THEME_DARK_ACCENT: '#A78BFA'
+      # Authentication
+      ALLOW_SIGNUP: "false"
+      ALLOW_PASSWORD_LOGIN: "false"
+      # Pocket ID
+      OIDC_AUTH_ENABLED: "true"
+      OIDC_SIGNUP_ENABLED: "true"
+      OIDC_USER_GROUP: family
+      OIDC_ADMIN_GROUP: admin
+      OIDC_GROUPS_CLAIM: groups
+      OIDC_SCOPES_OVERRIDE: "openid profile email groups"
+      OIDC_PROVIDER_NAME: "Pocket ID"
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+      OIDC_CONFIGURATION_URL: ${OIDC_CONFIGURATION_URL}
+      # Default Mealie Membership
+      DEFAULT_GROUP: Home
+      DEFAULT_HOUSEHOLD: Family
+      # Database Settings
+      DB_ENGINE: postgres
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_SERVER: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: mealie
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    container_name: mealie-db
+    image: postgres:17
+    restart: always
+    volumes:
+      - /home/jeffrey/docker/mealie/appdata/postgres:/var/lib/postgresql/data
+    networks:
+      - default
+      - db-backup-net
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGUSER: ${POSTGRES_USER}
+      POSTGRES_DB: mealie
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  cloudflared:  
+    container_name: cloudflared-mealie
+    image: cloudflare/cloudflared     
+    command: tunnel run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARED_TUNNEL_MEALIE}
+    mem_limit: 1g
+    restart: unless-stopped
+
+networks:
+  db-backup-net:
+    external: true

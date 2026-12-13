@@ -1,6 +1,4 @@
-version: '3.1'
 services:
-
   ghost:
     container_name: ghost
     image: ghost:5-alpine
@@ -14,19 +12,17 @@ services:
       database__connection__user: root
       database__connection__password: "${DB_PASSWORD}"
       database__connection__database: ghost
-      # this url value is just an example, and is likely wrong for your environment!
       url: https://glusman.llc
-      # contrary to the default mentioned in the linked documentation, this image defaults to NODE_ENV=production (so development mode needs to be explicitly specified if desired)
       # Mailgun SMTP configuration
       mail__transport: "${MAIL_TRANSPORT}"
-      mail__options__service: "${MAIL_SERVICE}"
+      mail__from: "${MAIL_USER}"
       mail__options__host: "${MAIL_HOST}"
       mail__options__port: "${MAIL_PORT}"
-      mail__options__secureConnection: "${MAIL_SECURE_CONNECTION}"
+      mail__options__secure: "false"
       mail__options__auth__user: "${MAIL_USER}"
       mail__options__auth__pass: "${MAIL_PASSWORD}"
     volumes:
-      - ~/docker/ghost/appdata:/var/lib/ghost/content
+      - /home/jeffrey/docker/ghost/appdata:/var/lib/ghost/content
 
   db:
     container_name: ghost-db
@@ -35,7 +31,10 @@ services:
     environment:
       MYSQL_ROOT_PASSWORD: "${DB_PASSWORD}"
     volumes:
-      - ~/docker/ghost/db:/var/lib/mysql
+      - /home/jeffrey/docker/ghost/db:/var/lib/mysql
+    networks:
+      - default
+      - db-backup-net
 
   cloudflare-ghost:  
     container_name: cloudflared-ghost
@@ -46,6 +45,6 @@ services:
     mem_limit: 1g
     restart: unless-stopped
 
-volumes:
-  ghost:
-  db:
+networks:
+  db-backup-net:
+    external: true

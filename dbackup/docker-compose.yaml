@@ -1,0 +1,43 @@
+services:
+  dbackup:
+    container_name: dbackup
+    image: skyfay/dbackup:latest
+    environment:
+      TZ: America/Los_Angeles
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: "https://${LOCAL_IP}:3030"
+      DISABLE_EMAIL_LOGIN: "true"
+    ports:
+      - "${LOCAL_IP}:3030:3000"
+      - "${TAILSCALE_IP}:3030:3000"
+    volumes:
+      # Persistent application data
+      - /home/jeffrey/docker/dbackup/appdata:/data
+      # Temporary backup staging
+      - /home/jeffrey/docker/dbackup/tmp:/tmp
+      # Ghost application data
+      - /home/jeffrey/docker/ghost/appdata:/sources/ghost:ro
+      # TrueNAS backup destination
+      - type: bind
+        source: /mnt/Backups/DBackup
+        target: /backups
+        bind:
+          create_host_path: false    
+    networks:
+      - default
+      - db-backup-net
+    stop_grace_period: 10m
+    
+    healthcheck:
+      test: ["CMD-SHELL", "curl -kfsS --max-time 10 https://127.0.0.1:3000/ >/dev/null || exit 1"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+  
+    restart: unless-stopped
+
+networks:
+  db-backup-net:
+    external: true

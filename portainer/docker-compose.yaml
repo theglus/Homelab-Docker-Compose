@@ -1,5 +1,3 @@
----
-version: '3'
 services:
   portainer:
     container_name: portainer
@@ -13,7 +11,8 @@ services:
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ~/docker/portainer/appdata:/data
+      - /sys/fs/cgroup:/sys/fs/cgroup:ro
+      - /home/jeffrey/docker/portainer/appdata:/data
     restart: unless-stopped
 
   # watchtower-portainer:

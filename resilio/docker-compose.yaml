@@ -1,5 +1,3 @@
----
-version: "2.1"
 services:
   resilio-sync:
     container_name: resilio-sync
@@ -8,23 +6,28 @@ services:
       - PUID=1000
       - PGID=999
       - TZ=America/Los_Angeles
-    # networks:
-    #   - caddy
-    # labels:
-    #   caddy: sync.planetexpress.casa
-    #   caddy.reverse_proxy: "{{upstreams 8888}}"
-    #   caddy.tls: internal
     ports:
-      - 8888:8888
-      - 55555:55555
+      # Resilio Web UI
+      - "${LOCAL_IP}:8888:8888"
+      - "${TAILSCALE_IP}:8888:8888"
+      # Resilio peer traffic
+      - "55555:55555/tcp"
+      - "55555:55555/udp"
     volumes:
-      - ~/docker/resilio/appdata:/config
-      - ~/docker/resilio/downloads:/downloads
-      - ~/docker/resilio/sync:/sync
-      - /mnt/media:/sync/media
-      - /mnt/ROMs:/sync/games
-    restart: unless-stopped
+    # Leela
+      - "/home/jeffrey/LeelaSync:/sync/Leela Sync"
+      - /home/jeffrey/docker/resilio/appdata:/config
+      - /home/jeffrey/docker/resilio/downloads:/downloads
+    # Nibbler
+      - /mnt/sync:/sync
+      - /mnt/media:/sync/Media
+      - /mnt/Backups/Signal:/sync/Signal
 
-# networks:
-#   caddy:
-#     external: true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/ >/dev/null || exit 1"]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+    restart: unless-stopped

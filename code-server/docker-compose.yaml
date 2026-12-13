@@ -1,4 +1,3 @@
----
 services:
   code-server:
     container_name: code-server
@@ -14,9 +13,10 @@ services:
         #- PROXY_DOMAIN=code-server.my.domain #optional
       - DEFAULT_WORKSPACE=/leela #optional
     ports:
-      - 8443:8443
+      - "${LOCAL_IP}:8443:8443"
+      - "${TAILSCALE_IP}:8443:8443"
     volumes:
-      - ~/docker/code-server/appdata:/config
-      - ~/docker:/leela 
-      - ~/.ssh:/config/.ssh:ro 
+      - /home/jeffrey/docker/code-server/appdata:/config
+      - /home/jeffrey/docker:/leela 
+      - /home/jeffrey/.ssh:/config/.ssh:ro 
     restart: unless-stopped
