@@ -10,8 +10,9 @@ services:
       # Resilio Web UI
       - "${LOCAL_IP}:8888:8888"
       - "${TAILSCALE_IP}:8888:8888"
-      # Resilio sync/peer traffic
-      - "55555:55555"
+      # Resilio peer traffic
+      - "55555:55555/tcp"
+      - "55555:55555/udp"
     volumes:
     # Leela
       - "/home/jeffrey/LeelaSync:/sync/Leela Sync"
