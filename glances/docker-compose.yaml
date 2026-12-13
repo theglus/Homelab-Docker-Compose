@@ -1,7 +1,7 @@
 services:
   glances:
     container_name: glances
-    image: nicolargo/glances:latest-full
+    image: nicolargo/glances:4.5.10
     pid: host
     environment:
       - TZ=America/Los_Angeles
